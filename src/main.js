@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { createAvatar } from './avatar.js';
+import { BOOT_LINES } from './computer.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -99,27 +100,38 @@ const sectionIO = new IntersectionObserver(
 );
 $$('[data-scene]').forEach((s) => sectionIO.observe(s));
 
-// ---------- Loader ----------
-const countEl = $('.loader__count');
-const lineEl = $('.loader__line i');
-const minTime = reduced ? 0 : 1600;
-const t0 = performance.now();
-const fontsReady = document.fonts?.ready ?? Promise.resolve();
-let fontsDone = false;
-fontsReady.then(() => (fontsDone = true));
-// ponytail: progresso do loader é cosmético (tempo + fontes), a cena é leve e não tem assets para medir.
-(function loadTick(now) {
-  const p = Math.min(minTime ? (now - t0) / minTime : 1, fontsDone ? 1 : 0.9);
-  countEl.textContent = String(Math.round(p * 100)).padStart(3, '0');
-  lineEl.style.setProperty('--p', p);
-  if (p < 1) return requestAnimationFrame(loadTick);
-  setTimeout(() => {
-    document.body.classList.add('is-ready');
-    document.body.classList.remove('is-loading');
-    scene?.start();
-    startReveals();
-  }, reduced ? 0 : 250);
-})(performance.now());
+// ---------- Loader: boot do terminal → câmera sai de dentro do monitor ----------
+// Regras: curto (~1s de boot) e quem já viu nesta sessão recebe a versão rápida.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let seenBoot = false;
+try { seenBoot = sessionStorage.getItem('dex-boot') === '1'; sessionStorage.setItem('dex-boot', '1'); } catch {}
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmt = (l) => esc(l).replace(/ ok$/, ' <b>ok</b>');
+
+(async function boot() {
+  const log = $('.boot__log');
+  await Promise.race([document.fonts?.ready, sleep(1200)]);
+  if (reduced || seenBoot) {
+    log.innerHTML = BOOT_LINES.map(fmt).join('\n');
+    await sleep(reduced ? 0 : 200);
+  } else {
+    let done = '';
+    for (const line of BOOT_LINES) {
+      for (let i = 1; i <= line.length; i += 3) {
+        log.innerHTML = done + esc(line.slice(0, i)) + '<i></i>';
+        await sleep(12);
+      }
+      done += fmt(line) + '\n';
+      log.innerHTML = done + '<i></i>';
+      await sleep(70);
+    }
+    await sleep(250);
+  }
+  document.body.classList.add('is-ready');
+  document.body.classList.remove('is-loading');
+  scene?.start(reduced ? 0 : seenBoot ? 1.1 : 2.2);
+  startReveals();
+})();
 
 // ---------- Menu ----------
 const menuBtn = $('.nav__menu');

@@ -23,6 +23,15 @@ const COMMANDS = {
   sudo: () => ['permissão negada. boa tentativa :)'],
 };
 
+// Linhas de boot: aparecem no loader (HTML) e na tela 3D, para a transição "sair de dentro do monitor" casar.
+export const BOOT_LINES = [
+  'DEX-OS 1.0 · tty1',
+  'carregando three.js ...... ok',
+  'montando avatar .......... ok',
+  'iniciando terminal ....... ok',
+  'conectando cena 3D ....... ok',
+];
+
 const W = 1024, H = 768, PAD = 44, LH = 44, COLS = 42;
 const MAX_LINES = Math.floor((H - PAD * 2 - 60) / LH);
 
@@ -48,7 +57,9 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
   const wrap = (s) => (s.length <= COLS ? [s] : [s.slice(0, COLS), ...wrap('  ' + s.slice(COLS))]);
   const print = (s) => { lines.push(...wrap(s)); lines = lines.slice(-MAX_LINES); dirty = true; };
   const banner = () => { lines = []; print('DEX-OS 1.0 · tty1'); print('digite "help" para ver os comandos'); print(''); };
-  banner();
+  BOOT_LINES.forEach(print);
+  print('');
+  print('digite "help" para ver os comandos');
 
   function draw() {
     ctx.fillStyle = '#060606';
@@ -103,7 +114,7 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
     pos.setZ(i, 0.07 * (1 - x * x) * (1 - y * y));
   }
   const screenMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-  add(screenGeo, screenMat, 0, 0.47, 1.13);
+  const screen = add(screenGeo, screenMat, 0, 0.47, 1.13);
 
   add(new THREE.BoxGeometry(0.85, 0.05, 0.04), darkMat, 0.6, -0.68, 1.11); // entrada de disquete
   const led = add(new THREE.BoxGeometry(0.1, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: accent }), -1.1, -0.68, 1.11);
@@ -152,7 +163,7 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
   async function demo() {
     const my = ++demoToken;
     const alive = () => my === demoToken;
-    await wait(1200);
+    await wait(3200); // deixa o boot visível durante a saída da câmera
     while (alive()) {
       for (const [cmd, out] of SCRIPT) {
         for (const ch of cmd) {
@@ -213,5 +224,5 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
     space.position.y = pressed[ROWS * KCOLS] > 0 ? 0.09 : 0.14;
   }
 
-  return { group, update };
+  return { group, update, screen };
 }

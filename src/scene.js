@@ -33,7 +33,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 18);
+  camera.position.set(0, 0, 10);
 
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(4, 6, 5);
@@ -108,14 +108,19 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   // Estado animado
   let layout = 'desktop';
-  const cur = { x: 0, y: 0, z: 0, s: 0.001, spread: 3 };
+  const cur = { x: 0, y: 0, z: 0, s: 1, spread: 1 };
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let scrollY = scrollY0();
   let lastScroll = scrollY;
   let tilt = 0;
   let rotY = 0;
-  let camZ = 18;
   let started = false;
+  let tStart = 0;
+  let dollyDur = 2.2;
+  // pose da câmera "dentro" da tela do monitor (loader) → pose normal da cena
+  const sp = new THREE.Vector3(), sn = new THREE.Vector3(), ws = new THREE.Vector3(), sq = new THREE.Quaternion();
+  const inside = new THREE.Vector3(), normalPos = new THREE.Vector3(), look = new THREE.Vector3();
+  const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const dummy = new THREE.Object3D();
   const clock = new THREE.Clock();
 
@@ -153,7 +158,7 @@ export function createScene(canvas, { reduced = false } = {}) {
       sx = -0.4 * ts;
     }
     const tx = sx * THREE.MathUtils.clamp(camera.aspect / 1.6, 0.75, 1); // telas mais estreitas puxam a cena para o centro
-    const target = started ? { x: tx, y: ty, z: tz, s: ts, spread: tsp } : { x: tx, y: ty, z: tz, s: 0.001, spread: 3 };
+    const target = { x: tx, y: ty, z: tz, s: ts, spread: tsp };
     for (const key of Object.keys(cur)) cur[key] = lerp(cur[key], target[key], k * 0.9);
 
     mouse.x = lerp(mouse.x, mouse.tx, k);
@@ -197,10 +202,20 @@ export function createScene(canvas, { reduced = false } = {}) {
     dust.rotation.y = t * 0.01 * idle;
     dust.position.y = scrollY * 0.0015;
 
-    // Dolly-in de abertura + parallax de câmera
-    camZ = lerp(camZ, started ? 10 : 18, k * 0.6);
-    camera.position.set(mouse.x * 0.6, -mouse.y * 0.4, camZ);
-    camera.lookAt(0, 0, 0);
+    // Abertura: a câmera começa dentro da tela do monitor e recua até a pose normal
+    scene.updateMatrixWorld();
+    computer.screen.getWorldPosition(sp);
+    computer.screen.getWorldQuaternion(sq);
+    computer.screen.getWorldScale(ws);
+    sn.set(0, 0, 1).applyQuaternion(sq);
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.min((1.68 * ws.y) / 2 / tanH, (2.24 * ws.x) / 2 / (tanH * camera.aspect)) * 0.92 + 0.07;
+    inside.copy(sp).addScaledVector(sn, dist);
+    normalPos.set(mouse.x * 0.6, -mouse.y * 0.4, 10);
+    const p = started ? easeInOut(Math.min((t - tStart) / Math.max(dollyDur, 0.001), 1)) : 0;
+    camera.position.lerpVectors(inside, normalPos, p);
+    look.copy(sp).multiplyScalar(1 - p);
+    camera.lookAt(look);
 
     renderer.render(scene, camera);
     requestAnimationFrame(tick);
@@ -208,7 +223,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   requestAnimationFrame(tick);
 
   return {
-    start() { started = true; },
+    start(duration = 2.2) { started = true; tStart = clock.elapsedTime; dollyDur = duration; },
     setSection(name) { if (STATES.desktop[name]) section = name; },
   };
 }
