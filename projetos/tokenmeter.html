@@ -79,24 +79,24 @@
       <div class="case-block__body" data-reveal>
         <div class="term">
           <div class="term__bar"><span>integração em 3 pontos</span><i>● python</i></div>
-<pre><span class="c"># 1. startup da aplicação, uma vez</span>
-<span class="k">import</span> tokenmeter <span class="k">as</span> tm
-tm.configure(dsn=<span class="s">"mysql+pymysql://..."</span>, service=<span class="s">"meu-app"</span>, environment=<span class="s">"prod"</span>)
+<pre><span class="t-c"># 1. startup da aplicação, uma vez</span>
+<span class="t-k">import</span> tokenmeter <span class="t-k">as</span> tm
+tm.configure(dsn=<span class="t-s">"mysql+pymysql://..."</span>, service=<span class="t-s">"meu-app"</span>, environment=<span class="t-s">"prod"</span>)
 
-<span class="c"># 2. o ÚNICO lugar do repositório que constrói um client</span>
+<span class="t-c"># 2. o ÚNICO lugar do repositório que constrói um client</span>
 _client = tm.wrap(Anthropic())
 
-<span class="c"># 3. nos pontos de entrada: rota, job, comando</span>
-<span class="k">@tm.feature</span>(<span class="s">"analise_documento"</span>, entity_type=<span class="s">"documento"</span>, entity_from=<span class="s">"doc_id"</span>)
-<span class="k">async def</span> processar(doc_id: int):
-    get_client().messages.create(...)   <span class="c"># registrado. sem mais nenhuma linha.</span></pre>
+<span class="t-c"># 3. nos pontos de entrada: rota, job, comando</span>
+<span class="t-k">@tm.feature</span>(<span class="t-s">"analise_documento"</span>, entity_type=<span class="t-s">"documento"</span>, entity_from=<span class="t-s">"doc_id"</span>)
+<span class="t-k">async def</span> processar(doc_id: int):
+    get_client().messages.create(...)   <span class="t-c"># registrado. sem mais nenhuma linha.</span></pre>
         </div>
         <div class="term">
           <div class="term__bar"><span>cli</span><i>● operação</i></div>
-<pre><span class="k">$</span> tokenmeter check --path .      <span class="c"># acha chamadas de LLM fora do tracking (CI)</span>
-<span class="k">$</span> tokenmeter doctor              <span class="c"># preço vencido, modelo sem preço, cobertura</span>
-<span class="k">$</span> tokenmeter panel --days 30 --budget 500 --out painel.html
-<span class="k">$</span> tokenmeter sync --central "$CENTRAL" --source "app=$DATABASE_URL"</pre>
+<pre><span class="t-k">$</span> tokenmeter check --path .      <span class="t-c"># acha chamadas de LLM fora do tracking (CI)</span>
+<span class="t-k">$</span> tokenmeter doctor              <span class="t-c"># preço vencido, modelo sem preço, cobertura</span>
+<span class="t-k">$</span> tokenmeter panel --days 30 --budget 500 --out painel.html
+<span class="t-k">$</span> tokenmeter sync --central "$CENTRAL" --source "app=$DATABASE_URL"</pre>
         </div>
         <p class="case-note">O painel é um único arquivo HTML, sem servidor e sem CDN, que abre offline. Ele traz total, projeção do mês, quebra por feature, modelo e cliente, economia do prompt caching, desperdício em chamadas com erro e um bloco onde a ferramenta mede a própria cobertura.</p>
       </div>
