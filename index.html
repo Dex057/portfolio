@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <script>try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dex-theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Edson Davi — Desenvolvedor Full Stack</title>
@@ -28,10 +29,16 @@
   <header class="nav">
     <a href="#topo" class="nav__logo display" aria-label="Início">DEX057</a>
     <span class="nav__status mono"><i></i> Disponível para projetos</span>
-    <button class="nav__menu mono" aria-expanded="false" aria-controls="menu">
-      <span class="nav__menu-label">MENU</span>
-      <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>
+    <div class="nav__actions">
+      <button class="nav__theme" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+      </button>
+      <button class="nav__menu mono" aria-expanded="false" aria-controls="menu">
+        <span class="nav__menu-label">MENU</span>
+        <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
   </header>
 
   <nav class="menu" id="menu" aria-hidden="true">

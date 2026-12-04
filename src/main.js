@@ -146,6 +146,17 @@ menuBtn.addEventListener('click', () => toggleMenu());
 $$('a', menu).forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
 addEventListener('keydown', (e) => e.key === 'Escape' && toggleMenu(false));
 
+// ---------- Tema claro/escuro ----------
+$('.nav__theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  const light = root.dataset.theme !== 'light';
+  root.classList.add('theme-anim');
+  if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  try { localStorage.setItem('dex-theme', light ? 'light' : 'dark'); } catch {}
+  scene?.setTheme();
+  setTimeout(() => root.classList.remove('theme-anim'), 700);
+});
+
 // ---------- Tilt 3D + spotlight ----------
 if (fine && !reduced) {
   $$('[data-tilt]').forEach((el) => {

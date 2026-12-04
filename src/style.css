@@ -8,7 +8,7 @@
   --g-400: #8f8f8f;
   --g-300: #b5b5b5;
   --white: #f2f2f2;
-  --accent: #c6ff3d;
+  --accent: #ff5a1f;
   --line: rgba(242, 242, 242, 0.14);
   --pad: clamp(1.25rem, 4vw, 4rem);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -327,7 +327,7 @@ body[data-scene='contact'] .webgl { opacity: 0.5; }
   .hero { align-items: flex-start; padding-top: calc(64px + 38svh); padding-bottom: 5rem; }
 }
 
-/* ---------- Cor de destaque (lima) ---------- */
+/* ---------- Cor de destaque (laranja) ---------- */
 ::selection { background: var(--accent); color: var(--black); }
 .btn--solid { background: var(--accent); border-color: var(--accent); color: var(--black); }
 .btn--solid::before { background: var(--white); }
@@ -372,3 +372,50 @@ body {
 
 /* folga no recorte das palavras para o contorno e o topo das letras não serem cortados (entrelinha 0.86) */
 .hero__title .w, .contact__title .w { padding: 0.12em 0.05em 0.08em; margin: -0.12em -0.05em 0; }
+
+/* ---------- Tema claro (protótipo: ?theme=light) ---------- */
+html[data-theme='light'] {
+  --black: #ecece9; --ink: #e2e2de; --g-900: #f7f7f5; --g-800: #ffffff; --g-700: #cfcfca;
+  --g-500: #8a8a85; --g-400: #63635f; --g-300: #464643; --white: #141414;
+  --line: rgba(0, 0, 0, 0.12); --accent-ink: #c2410c;
+}
+html[data-theme='light'] .grain { opacity: 0.05; }
+html[data-theme='light'] .vignette { background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.1) 100%); }
+html[data-theme='light'] body {
+  background:
+    radial-gradient(55vw 60vh at 74% 38%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(40vw 40vh at 8% 95%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    var(--black);
+}
+html[data-theme='light'] .about__card { background: linear-gradient(145deg, rgba(255,255,255,0.75), rgba(236,236,232,0.6)); box-shadow: 0 30px 80px -40px rgba(0,0,0,0.25); }
+html[data-theme='light'] .about__photo { background: radial-gradient(circle at 50% 35%, #ffffff, #d9d9d4 75%); }
+html[data-theme='light'] .about__photo::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 3px); }
+/* no claro, textos de destaque usam o laranja mais escuro (contraste); preenchimentos seguem o laranja */
+html[data-theme='light'] .eyebrow, html[data-theme='light'] .section__index, html[data-theme='light'] .card__meta b,
+html[data-theme='light'] .hero__hint kbd, html[data-theme='light'] .contact__mail:hover,
+html[data-theme='light'] .pillar__proof a:hover, html[data-theme='light'] .contact__links a:hover,
+html[data-theme='light'] .menu a[data-i]:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+html[data-theme='light'] ::selection, html[data-theme='light'] .chips span:hover, html[data-theme='light'] .pill--link:hover,
+html[data-theme='light'] .btn:not(.btn--solid):hover { color: #141414; }
+html[data-theme='light'] .btn--solid { box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent-ink) 60%, transparent); }
+/* títulos vazados viram laranja preenchido com contorno escuro */
+html[data-theme='light'] .hero__title > span:nth-child(2), html[data-theme='light'] .contact__title > span:first-child {
+  color: var(--accent); -webkit-text-stroke-color: #141414; filter: none;
+}
+html[data-theme='light'] .nav { mix-blend-mode: normal; }
+html[data-theme='light'] .card, html[data-theme='light'] .panel, html[data-theme='light'] .stats { background: rgba(255,255,255,0.72); }
+html[data-theme='light'] .card::before { background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 35%, transparent), transparent 45%); }
+html[data-theme='light'] .btn--solid { color: #141414; } html[data-theme='light'] .btn--solid:hover { color: #ecece9; }
+
+/* ---------- Botão de tema ---------- */
+.nav__actions { display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 1.5rem); }
+.nav__theme {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  background: none; border: 1px solid var(--line); color: var(--white); transition: border-color 0.3s, transform 0.5s var(--ease);
+}
+.nav__theme:hover { border-color: var(--accent); transform: rotate(-20deg); }
+.nav__theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.nav__theme .i-moon { display: none; }
+html[data-theme='light'] .nav__theme .i-sun { display: none; }
+html[data-theme='light'] .nav__theme .i-moon { display: block; }
+html.theme-anim body, html.theme-anim body * { transition: background-color 0.6s var(--ease), color 0.6s var(--ease), border-color 0.6s var(--ease), fill 0.6s, stroke 0.6s !important; }

@@ -87,12 +87,8 @@ export function createScene(canvas, { reduced = false } = {}) {
     r: Math.random() * Math.PI,
     f: 0.3 + Math.random() * 0.8,
   }));
-  // com cor de destaque ativa, ~12% dos cubinhos ganham a cor
-  const accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  if (accentCss) {
-    const white = new THREE.Color(0xffffff), acc = new THREE.Color(accentCss);
-    for (let i = 0; i < COUNT; i++) bits.setColorAt(i, Math.random() < 0.12 ? acc : white);
-  }
+  // ~12% dos cubinhos ganham a cor de destaque
+  const accented = Array.from({ length: COUNT }, () => Math.random() < 0.12);
   root.add(bits);
 
   // Poeira de fundo para dar profundidade
@@ -107,6 +103,22 @@ export function createScene(canvas, { reduced = false } = {}) {
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x9a9a9a, size: 0.035, sizeAttenuation: true, transparent: true, opacity: 0.7 }));
   scene.add(dust);
+
+  // Tema claro/escuro: cores lidas do CSS, aplicadas ao vivo na troca
+  function setTheme() {
+    const light = document.documentElement.dataset.theme === 'light';
+    const css = getComputedStyle(document.documentElement);
+    const acc = new THREE.Color(css.getPropertyValue('--accent').trim() || '#ffffff');
+    const base = new THREE.Color(light ? 0x2e2e2e : 0xffffff);
+    scene.fog.color.set(light ? 0xecece9 : 0x050505);
+    lineMat.color.set(light ? 0x2a2a2a : 0xdedede);
+    lineMat.opacity = light ? 0.55 : 0.75;
+    dust.material.color.set(light ? 0x6a6a6a : 0x9a9a9a);
+    accented.forEach((a, i) => bits.setColorAt(i, a ? acc : base));
+    bits.instanceColor.needsUpdate = true;
+    computer.setAccent(css.getPropertyValue('--accent').trim());
+  }
+  setTheme();
 
   // Estado animado
   let layout = 'desktop';
@@ -237,5 +249,6 @@ export function createScene(canvas, { reduced = false } = {}) {
   return {
     start(duration = 2.2) { started = true; tStart = clock.elapsedTime; dollyDur = duration; },
     setSection(name) { if (STATES.desktop[name]) section = name; },
+    setTheme,
   };
 }

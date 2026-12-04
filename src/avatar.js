@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // Avatar ilustrado (toon): sombreamento em faixas + contorno, cabelo cacheado, óculos, fones com fio,
 // atrás de um notebook com a tela iluminando o rosto na cor de destaque.
 export function createAvatar(canvas, { reduced = false } = {}) {
-  const accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c6ff3d';
+  const accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff5a1f';
   const accent = new THREE.Color(accentCss);
 
   const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;

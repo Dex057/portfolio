@@ -36,7 +36,7 @@ const W = 1024, H = 768, PAD = 44, LH = 44, COLS = 42;
 const MAX_LINES = Math.floor((H - PAD * 2 - 60) / LH);
 
 export function createComputer({ isActive = () => true, reduced = false } = {}) {
-  const accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffffff';
+  let accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffffff';
   const accent = new THREE.Color(accentCss);
   const group = new THREE.Group();
 
@@ -224,5 +224,13 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
     space.position.y = pressed[ROWS * KCOLS] > 0 ? 0.09 : 0.14;
   }
 
-  return { group, update, screen };
+  // troca de tema: recolore terminal, LED e brilho
+  function setAccent(css) {
+    accentCss = css;
+    accent.set(css);
+    glow.color.copy(accent).lerp(new THREE.Color(0xffffff), 0.5);
+    dirty = true;
+  }
+
+  return { group, update, screen, setAccent };
 }
