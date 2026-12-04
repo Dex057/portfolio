@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edson Davi — Desenvolvedor Full Stack</title>
+  <meta name="description" content="Portfólio de Edson Davi, desenvolvedor Full Stack: APIs, interfaces, automação e IA aplicada." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="is-loading">
+  <!-- Intro cinematográfica -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__bar loader__bar--top"></div>
+    <div class="loader__bar loader__bar--bottom"></div>
+    <div class="loader__inner">
+      <span class="loader__label mono">CARREGANDO CENA</span>
+      <span class="loader__count display">000</span>
+      <span class="loader__line"><i></i></span>
+    </div>
+  </div>
+
+  <canvas class="webgl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="#topo" class="nav__logo display" aria-label="Início">DEX057</a>
+    <span class="nav__status mono"><i></i> Disponível para projetos</span>
+    <button class="nav__menu mono" aria-expanded="false" aria-controls="menu">
+      <span class="nav__menu-label">MENU</span>
+      <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </header>
+
+  <nav class="menu" id="menu" aria-hidden="true">
+    <ul>
+      <li><a href="#sobre" data-i="01">Sobre</a></li>
+      <li><a href="#stack" data-i="02">Como construo</a></li>
+      <li><a href="#projetos" data-i="03">Projetos</a></li>
+      <li><a href="#contato" data-i="04">Contato</a></li>
+    </ul>
+    <div class="menu__foot mono">
+      <a href="https://github.com/Dex057" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/edson-davi-f-martins-83aa2120a/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="topo" data-scene="hero">
+      <div class="hero__content">
+        <p class="eyebrow mono" data-reveal>[ Edson Davi — Full Stack Developer ]</p>
+        <h1 class="hero__title display" data-split>
+          <span>Software</span>
+          <span>de ponta</span>
+          <span>a ponta</span>
+        </h1>
+        <p class="hero__lead" data-reveal>Full stack com foco em desenvolvimento integrado com IA: LLMs, RAG, embeddings e automações, do banco de dados à interface.</p>
+        <div class="hero__cta" data-reveal>
+          <a href="#projetos" class="btn btn--solid mono">Ver projetos <span>↗</span></a>
+          <a href="#contato" class="btn mono">Contato <span>↗</span></a>
+        </div>
+        <p class="hero__hint mono" data-reveal>⌨ O terminal é real: comece a digitar e tente <kbd>help</kbd></p>
+      </div>
+      <div class="hero__scroll mono" aria-hidden="true"><span>Role</span><i></i></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="section about" id="sobre" data-scene="about">
+      <div class="section__head">
+        <span class="section__index mono">01</span>
+        <h2 class="section__title" data-scramble>Sobre mim</h2>
+        <span class="section__rule"></span>
+      </div>
+
+      <div class="about__card" data-reveal>
+        <figure class="about__photo" data-tilt>
+          <canvas class="about__avatar" role="img" aria-label="Avatar 3D de Edson Davi"></canvas>
+          <figcaption class="mono">EDSON DAVI F. MARTINS <span>// AVATAR 3D</span></figcaption>
+        </figure>
+        <div class="about__body">
+          <div class="about__tags">
+            <span class="pill mono">Full Stack Developer</span>
+            <span class="pill pill--ghost mono">Belém · PA</span>
+          </div>
+          <h3 class="about__name">Edson Davi<span>.</span></h3>
+          <p>Sou desenvolvedor <strong>Full Stack</strong> com foco em desenvolvimento integrado com IA: LLMs, RAG, embeddings e extração estruturada de dados aplicados a produtos reais.</p>
+          <p>Gosto de transformar ideias em soluções completas, do banco de dados à interface, passando por APIs robustas e integrações inteligentes que reduzem alucinação e automatizam o que antes era manual.</p>
+          <p>Desde criança fui curioso por tecnologia: comecei mexendo em mods de jogos só para entender como funcionavam. Foi essa curiosidade que me trouxe até aqui.</p>
+          <a class="pill pill--link mono" href="mailto:martinsdavi057@gmail.com">✉ martinsdavi057@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="about__grid">
+        <div class="panel" data-reveal>
+          <h4 class="panel__title mono">Experiência & trajetória <span class="dots"></span></h4>
+          <ol class="timeline timeline--row">
+            <li><strong>O começo</strong><span>Mods de jogos e curiosidade sobre como as coisas funcionam por dentro.</span></li>
+            <li><strong>Softex</strong><span>Base sólida em Python, lógica e projetos práticos.</span></li>
+            <li><strong>Freelancer</strong><span>Softwares feitos sob encomenda.</span></li>
+            <li><strong>AYIO AI Softwares Studio · hoje</strong><span>Desenvolvedor Full Stack com foco em desenvolvimento integrado com IA: LLMs, RAG, embeddings, automações e APIs que levam IA para dentro do produto.</span></li>
+          </ol>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section class="section stack" id="stack" data-scene="stack">
+      <div class="section__head">
+        <span class="section__index mono">02</span>
+        <h2 class="section__title" data-scramble>Como eu construo</h2>
+        <span class="section__rule"></span>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track display">
+          <span>Python ✦ Node.js ✦ TypeScript ✦ React ✦ Next.js ✦ FastAPI ✦ PostgreSQL ✦ Redis ✦ Playwright ✦ LLMs ✦ </span>
+          <span>Python ✦ Node.js ✦ TypeScript ✦ React ✦ Next.js ✦ FastAPI ✦ PostgreSQL ✦ Redis ✦ Playwright ✦ LLMs ✦ </span>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <article class="pillar" data-reveal>
+          <span class="pillar__n display">01</span>
+          <h3>IA em produção</h3>
+          <p>LLMs integrados ao produto com RAG, verificação de alucinação e custo sob controle, não como enfeite.</p>
+          <div class="chips"><span>Claude</span><span>DeepSeek</span><span>Embeddings</span><span>Python</span></div>
+          <div class="pillar__proof mono"><span>Provas →</span><a href="#p-rag">Assistente RAG</a><a href="#p-treinador">Treinador de Bots</a><a href="#p-tokenmeter">tokenmeter</a><a href="#p-adaptai">AdaptAI</a></div>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar__n display">02</span>
+          <h3>Produtos SaaS</h3>
+          <p>Do schema multi-tenant à interface: APIs, autenticação, permissões e painéis que o cliente usa todo dia.</p>
+          <div class="chips"><span>FastAPI</span><span>Node.js</span><span>Next.js</span><span>PostgreSQL</span></div>
+          <div class="pillar__proof mono"><span>Provas →</span><a href="#p-cartorios">Atendimento p/ cartórios</a><a href="#p-otica">Gestão Ótica</a><a href="#p-adaptai">AdaptAI</a></div>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar__n display">03</span>
+          <h3>Dados & automação</h3>
+          <p>Coletores que aguentam bloqueio, pipelines de normalização e curadoria automatizada de fontes públicas.</p>
+          <div class="chips"><span>Playwright</span><span>Scrapy</span><span>PostGIS</span><span>Redis</span></div>
+          <div class="pillar__proof mono"><span>Provas →</span><a href="#p-avaliacao">Avaliação imobiliária</a><a href="#p-monitor">Monitor Normativo</a></div>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar__n display">04</span>
+          <h3>Confiabilidade</h3>
+          <p>O que mantém o sistema de pé depois do deploy: testes, correções de segurança, limites de uso e trilha de auditoria.</p>
+          <div class="chips"><span>Pytest</span><span>Docker</span><span>GitHub Actions</span><span>Railway</span></div>
+          <div class="pillar__proof mono"><span>Provas →</span><a href="#p-adaptai">AdaptAI · IDOR</a><a href="#p-cartorios">Cartórios · rate limit</a><a href="#p-avaliacao">Laudos auditáveis</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROJETOS -->
+    <section class="section projects" id="projetos" data-scene="projects">
+      <div class="section__head">
+        <span class="section__index mono">03</span>
+        <h2 class="section__title" data-scramble>Projetos</h2>
+        <span class="section__rule"></span>
+      </div>
+
+      <div class="projects__grid">
+        <article id="p-cartorios" class="card card--wide" data-tilt data-reveal>
+          <span class="card__meta mono"><b>01</b> SaaS · Chatbots · WhatsApp</span>
+          <h3>Plataforma de atendimento para cartórios</h3>
+          <p>SaaS multi-tenant em produção que automatiza o atendimento de cartórios pelo WhatsApp com chatbots inteligentes. Node.js, Prisma e Next.js.</p>
+          <p class="card__role mono">Minha atuação: dev full stack no time. Consentimento LGPD, notificações em tempo real, paridade do app móvel, rate limiting e migração de storage.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <article id="p-avaliacao" class="card" data-tilt data-reveal>
+          <span class="card__meta mono"><b>02</b> Python · Dados · Geo</span>
+          <h3>Avaliação imobiliária automatizada</h3>
+          <p>Para um órgão público: agente de captura de anúncios, motor estatístico (KNN espacial + regressão, NBR 14.653), laudos em PDF e trilha de auditoria. FastAPI + PostGIS.</p>
+          <p class="card__role mono">Minha atuação: resiliência do agente de captura, ajustes no motor de regressão, laudos em PDF e agregações do observatório no Postgres.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <article id="p-tokenmeter" class="card" data-tilt data-reveal>
+          <span class="card__meta mono"><b>03</b> Python · LLM</span>
+          <h3>tokenmeter</h3>
+          <p>Biblioteca que mede o custo de LLM por cliente, por feature e por documento, com integração em 3 pontos e sem tracking espalhado pelo código.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <article id="p-adaptai" class="card" data-tilt data-reveal>
+          <span class="card__meta mono"><b>04</b> IA · Educação</span>
+          <h3>AdaptAI</h3>
+          <p>Avaliações escolares adaptativas geradas com a API do Claude. FastAPI, MySQL e autenticação JWT.</p>
+          <p class="card__role mono">Minha atuação: co-dev back-end. Geração com LLM, rastreio de custo de IA, correção de segurança (IDOR) e persistência dos materiais.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <article id="p-otica" class="card" data-tilt data-reveal>
+          <span class="card__meta mono"><b>05</b> SaaS · FastAPI · Next.js</span>
+          <h3>Gestão Ótica</h3>
+          <p>SaaS multi-tenant para óticas: clientes, receitas, estoque, PDV, caixa e ordens de serviço, com uma camada de IA como diferencial do produto.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <article id="p-treinador" class="card" data-tilt data-reveal>
+          <span class="card__meta mono"><b>06</b> IA · QA</span>
+          <h3>Treinador de Bots</h3>
+          <p>Agente de QA que conversa com um chatbot RAG encarnando personas e gera relatórios de onde ele falhou, alucinou e o que corrigir.</p>
+          <span class="card__badge mono">Privado</span>
+        </article>
+        <a id="p-rag" class="card" data-tilt data-reveal href="https://github.com/Dex057/assistente-politicas-rag" target="_blank" rel="noopener">
+          <span class="card__meta mono"><b>07</b> Python · RAG</span>
+          <h3>Assistente de Políticas RAG</h3>
+          <p>Perguntas e respostas sobre políticas internas com recuperação local (TF-IDF), resposta extrativa e citação da fonte.</p>
+          <span class="card__arrow">↗</span>
+        </a>
+        <a id="p-monitor" class="card" data-tilt data-reveal href="https://github.com/Dex057/scraping-normativas-legislativas" target="_blank" rel="noopener">
+          <span class="card__meta mono"><b>08</b> Python · Automação</span>
+          <h3>Monitor Normativo</h3>
+          <p>Curadoria automatizada de atualizações legislativas e normativas de tribunais, corregedorias e órgãos federais.</p>
+          <span class="card__arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="stats">
+        <div class="stat" data-reveal><b class="display" data-count="19">0</b><span>repositórios públicos</span></div>
+        <div class="stat" data-reveal><b class="display" data-count="6">0</b><span>linguagens no dia a dia</span></div>
+        <div class="stat" data-reveal><b class="display" data-count="4">0</b><span>frentes: web, APIs, IA e automação</span></div>
+        <div class="stat" data-reveal><b class="display" data-count="2021">0</b><span>no GitHub desde</span></div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="section contact" id="contato" data-scene="contact">
+      <p class="eyebrow mono" data-reveal>[ 04 — Contato ]</p>
+      <h2 class="contact__title display" data-split>
+        <span>Vamos</span>
+        <span>construir?</span>
+      </h2>
+      <a class="contact__mail" href="mailto:martinsdavi057@gmail.com" data-reveal>martinsdavi057@gmail.com <span>↗</span></a>
+      <div class="contact__links mono" data-reveal>
+        <a href="https://github.com/Dex057" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/edson-davi-f-martins-83aa2120a/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span data-year></span> Edson Davi F. Martins</span>
+    <a href="#topo">Voltar ao topo ↑</a>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
