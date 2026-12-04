@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dex-theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de atendimento — Edson Davi</title>
+  <meta name="description" content="Estudo de caso: SaaS multi-tenant em produção que atende cartórios pelo WhatsApp com bot e transbordo para humanos." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/case.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="/" class="nav__logo display" aria-label="Início">DEX057</a>
+    <div class="nav__actions">
+      <a class="case-back mono" href="/#projetos">← Projetos</a>
+      <button class="nav__theme" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="case">
+    <section class="case-hero">
+      <p class="eyebrow mono" data-reveal>[ Estudo de caso — SaaS · WhatsApp ]</p>
+      <h1 class="case-hero__title display" data-reveal>Plataforma de atendimento</h1>
+      <p class="case-hero__lead" data-reveal>SaaS multi-tenant <strong>em produção</strong> que atende cartórios pelo WhatsApp: um bot com IA resolve o que pode e transfere para atendentes humanos num painel web e num app de celular. Entrei no time para deixar o sistema <strong>mais confiável, mais seguro e mais completo</strong> com o produto rodando.</p>
+      <dl class="case-meta mono" data-reveal>
+        <div><dt>Papel</dt><dd>Dev full stack no time</dd></div>
+        <div><dt>Período</dt><dd>Ago – nov 2026</dd></div>
+        <div><dt>Stack</dt><dd>Node.js · Express · Prisma · MySQL · Next.js</dd></div>
+        <div><dt>Código</dt><dd>Privado</dd></div>
+      </dl>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">01 — Contexto</p>
+      <div class="case-block__body" data-reveal>
+        <h2>Produto vivo, com clientes atendendo todo dia</h2>
+        <p>Não foi um projeto do zero. A plataforma já atendia vários cartórios, cada um isolado como tenant, com mensagens chegando por webhook o dia inteiro. Isso muda a forma de trabalhar: <strong>cada correção vai para produção com gente usando</strong>, então cada mudança precisa de teste, de verificação depois do deploy e de um caminho de volta.</p>
+        <p>O meu trabalho se concentrou em três frentes: não perder mensagens, aguentar carga sem derrubar sessões e fechar brechas entre tenants, além de features pedidas pelos atendentes.</p>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">02 — Arquitetura</p>
+      <div class="case-block__body" data-reveal>
+        <div class="diagram" data-label="Arquitetura da plataforma de atendimento">
+          <script type="application/json">{
+            "width": 980, "height": 330,
+            "nodes": [
+              {"id":"c","x":10,"y":40,"w":150,"t":"Cliente","s":"WhatsApp"},
+              {"id":"p","x":205,"y":40,"w":160,"t":"Provedor","s":"API do WhatsApp"},
+              {"id":"w","x":410,"y":40,"w":170,"t":"Webhook + API","s":"Node · Express","accent":true},
+              {"id":"b","x":410,"y":200,"w":170,"t":"Bot com IA","s":"triagem · respostas"},
+              {"id":"db","x":625,"y":200,"w":160,"t":"MySQL","s":"Prisma · multi-tenant","accent":true},
+              {"id":"s","x":830,"y":200,"w":140,"t":"Storage","s":"bucket próprio","accent":true},
+              {"id":"h","x":625,"y":40,"w":160,"t":"Painel web","s":"Next.js · atendentes","accent":true},
+              {"id":"m","x":830,"y":40,"w":140,"t":"App celular","s":"mesmo fluxo","accent":true}
+            ],
+            "edges": [["c","p"],["p","w","webhook"],["w","b","triagem ⇄ transbordo"],["w","h","notificação"],["h","m"],["w","db"],["db","s","mídia",{"dashed":true}]]
+          }</script>
+        </div>
+        <p class="diagram__cap mono">Em destaque: as partes em que atuei diretamente</p>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">03 — O que fiz</p>
+      <div class="case-block__body" data-reveal>
+        <ul class="case-list">
+          <li><span><b>Mensagens que não se perdem</b>Corrigi mensagens de clientes que sumiam antes de chegar ao painel, a primeira pergunta que era descartada na abertura do atendimento e mensagens editadas pelo cliente que viravam mensagens novas. Também filtrei ecos de instâncias inativas que duplicavam conversas.</span></li>
+          <li><span><b>Resiliência sob carga</b>Limitei o pool de conexões do Prisma por instância serverless, fiz o banco lotado responder 503 em vez de derrubar a sessão de quem estava logado e refiz o rate limit para contar pelo IP real do cliente e por usuário, sem que um 429 deslogasse ninguém.</span></li>
+          <li><span><b>Isolamento entre tenants</b>Recurso de outro tenant passou a responder 404 em vez de 403, para não confirmar que ele existe. O token de upload de arquivos grandes passou a seguir a mesma regra de empresa da autenticação.</span></li>
+          <li><span><b>Migração de storage com o sistema no ar</b>Levei os arquivos do armazenamento antigo para um bucket próprio em etapas: espelho, script de cópia, tempo limite nas chamadas e miniaturas para a lista de conversas, que antes carregava a foto inteira.</span></li>
+          <li><span><b>Features pedidas pelos atendentes</b>Aviso quando o cliente responde uma conversa em andamento, termo de consentimento LGPD no atendimento e no celular, app móvel com a mesma ordem e mídia do desktop e relatório de desempenho por atendente.</span></li>
+          <li><span><b>Testes de integração</b>Ambiente em Docker com um simulador do provedor de WhatsApp que reproduz o formato real de erro, para validar correções antes de chegarem aos cartórios.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">04 — Decisões</p>
+      <div class="case-block__body">
+        <div class="decisions">
+          <article class="decision" data-reveal>
+            <h3>404 em vez de 403 entre tenants</h3>
+            <p>Um 403 diz "isso existe, mas não é seu". Num sistema multi-tenant, isso já vaza informação. Responder 404 trata o recurso de outro cartório como se não existisse.</p>
+            <div class="decision__num"><span>não confirma existência</span><span>mesma regra no upload</span></div>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>Falha de infraestrutura não é falha de autenticação</h3>
+            <p>Quando o banco lotava, o login tratava o erro como sessão inválida e derrubava a sessão de quem estava logado. Separar os dois casos fez o sistema responder "tente de novo" (503) e manter o atendente conectado.</p>
+            <div class="decision__num"><span>banco lotado → 503</span><span>429 não derruba sessão</span><span>pool limitado em serverless</span></div>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>Migração em etapas, nunca de uma vez</h3>
+            <p>Trocar onde ficam os arquivos de um sistema em produção não cabe num deploy só. A migração foi feita em fases com espelho e verificação, para que os links antigos continuassem funcionando enquanto os novos já eram gravados no bucket.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">05 — Números</p>
+      <div class="case-block__body" data-reveal>
+        <div class="stats case-stats">
+          <div class="stat"><b class="display">172</b><span>commits meus</span></div>
+          <div class="stat"><b class="display">4</b><span>meses no time</span></div>
+          <div class="stat"><b class="display">65</b><span>correções</span></div>
+          <div class="stat"><b class="display">27</b><span>features</span></div>
+        </div>
+        <p class="case-note">Contagem a partir do histórico do repositório. O produto e a maior parte do código são do time. Esta página mostra apenas a minha parte.</p>
+      </div>
+    </section>
+
+    <nav class="case-next" aria-label="Próximo estudo de caso">
+      <p class="eyebrow mono">Próximo caso</p>
+      <a href="/projetos/rag">Assistente RAG <span>→</span></a>
+    </nav>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span data-year></span> Edson Davi F. Martins</span>
+    <a href="/#projetos">Voltar aos projetos ↑</a>
+  </footer>
+
+  <script type="module" src="/src/case.js"></script>
+</body>
+</html>

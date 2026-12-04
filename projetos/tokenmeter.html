@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dex-theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tokenmeter — Edson Davi</title>
+  <meta name="description" content="Estudo de caso: biblioteca Python que mede o custo de LLM por cliente, feature e documento, com integração em 3 pontos." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/case.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="/" class="nav__logo display" aria-label="Início">DEX057</a>
+    <div class="nav__actions">
+      <a class="case-back mono" href="/#projetos">← Projetos</a>
+      <button class="nav__theme" type="button" aria-label="Alternar tema claro/escuro">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="case">
+    <section class="case-hero">
+      <p class="eyebrow mono" data-reveal>[ Estudo de caso — Python · LLM ]</p>
+      <h1 class="case-hero__title display" data-reveal>tokenmeter</h1>
+      <p class="case-hero__lead" data-reveal>Biblioteca que responde o que o painel do provedor não responde: <strong>quanto o cliente X gastou, qual feature é a mais cara e quanto custa processar um documento</strong>. A integração cabe em 3 pontos e não espalha código de tracking pelo projeto.</p>
+      <dl class="case-meta mono" data-reveal>
+        <div><dt>Papel</dt><dd>Autor, ponta a ponta</dd></div>
+        <div><dt>Tipo</dt><dd>Biblioteca · repositório privado</dd></div>
+        <div><dt>Stack</dt><dd>Python · SQLAlchemy · MySQL / PostgreSQL / SQLite</dd></div>
+        <div><dt>Código</dt><dd>Sob demanda</dd></div>
+      </dl>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">01 — Problema</p>
+      <div class="case-block__body" data-reveal>
+        <h2>Registrar tokens é fácil. Manter a cobertura é que não é.</h2>
+        <p>Registrar consumo de LLM são cinco campos e um INSERT. O problema real é que <strong>a cobertura degrada</strong>: no projeto que originou a biblioteca, <strong>21 de 31 chamadas</strong> nunca tinham sido instrumentadas. Eram 32% de cobertura, e o relatório de custo mentia por omissão sem ninguém saber por quanto.</p>
+        <p>O projeto até tinha um ponto central para criar o client, bem escrito, mas a migração parou no meio e doze lugares continuavam criando o client direto. Instrumentar N pontos depende da memória de quem escreve a próxima feature. A biblioteca troca "não esquecer" por uma propriedade que a máquina verifica.</p>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">02 — Arquitetura</p>
+      <div class="case-block__body" data-reveal>
+        <div class="diagram" data-label="Arquitetura do tokenmeter">
+          <script type="application/json">{
+            "width": 980, "height": 330,
+            "nodes": [
+              {"id":"f","x":10,"y":40,"w":170,"t":"@tm.feature","s":"rota · job · comando"},
+              {"id":"w","x":225,"y":40,"w":170,"t":"tm.wrap(client)","s":"único ponto de captura","accent":true},
+              {"id":"l","x":225,"y":200,"w":170,"t":"API do LLM","s":"resposta intacta"},
+              {"id":"r","x":440,"y":40,"w":170,"t":"Recorder","s":"síncrono · 2 tentativas"},
+              {"id":"d","x":440,"y":200,"w":170,"t":"Dead-letter","s":"JSONL em disco"},
+              {"id":"b","x":655,"y":40,"w":150,"t":"Banco","s":"MySQL · PG · SQLite"},
+              {"id":"q","x":850,"y":10,"w":120,"t":"Consulta","s":"custo por unidade"},
+              {"id":"p","x":850,"y":110,"w":120,"t":"Painel","s":"HTML offline"},
+              {"id":"ci","x":655,"y":200,"w":150,"t":"check no CI","s":"acha chamada solta"}
+            ],
+            "edges": [["f","w"],["ci","w","verifica",{"dashed":true}],["w","l"],["w","r","evento"],["r","b"],["r","d","banco fora",{"dashed":true}],["d","b","replay",{"dashed":true}],["b","q"],["b","p"]]
+          }</script>
+        </div>
+        <p class="diagram__cap mono">Nenhum caminho de gravação propaga exceção: se tudo falhar, a feature monitorada continua funcionando</p>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">03 — Preview</p>
+      <div class="case-block__body" data-reveal>
+        <div class="term">
+          <div class="term__bar"><span>integração em 3 pontos</span><i>● python</i></div>
+<pre><span class="c"># 1. startup da aplicação, uma vez</span>
+<span class="k">import</span> tokenmeter <span class="k">as</span> tm
+tm.configure(dsn=<span class="s">"mysql+pymysql://..."</span>, service=<span class="s">"meu-app"</span>, environment=<span class="s">"prod"</span>)
+
+<span class="c"># 2. o ÚNICO lugar do repositório que constrói um client</span>
+_client = tm.wrap(Anthropic())
+
+<span class="c"># 3. nos pontos de entrada: rota, job, comando</span>
+<span class="k">@tm.feature</span>(<span class="s">"analise_documento"</span>, entity_type=<span class="s">"documento"</span>, entity_from=<span class="s">"doc_id"</span>)
+<span class="k">async def</span> processar(doc_id: int):
+    get_client().messages.create(...)   <span class="c"># registrado. sem mais nenhuma linha.</span></pre>
+        </div>
+        <div class="term">
+          <div class="term__bar"><span>cli</span><i>● operação</i></div>
+<pre><span class="k">$</span> tokenmeter check --path .      <span class="c"># acha chamadas de LLM fora do tracking (CI)</span>
+<span class="k">$</span> tokenmeter doctor              <span class="c"># preço vencido, modelo sem preço, cobertura</span>
+<span class="k">$</span> tokenmeter panel --days 30 --budget 500 --out painel.html
+<span class="k">$</span> tokenmeter sync --central "$CENTRAL" --source "app=$DATABASE_URL"</pre>
+        </div>
+        <p class="case-note">O painel é um único arquivo HTML, sem servidor e sem CDN, que abre offline. Ele traz total, projeção do mês, quebra por feature, modelo e cliente, economia do prompt caching, desperdício em chamadas com erro e um bloco onde a ferramenta mede a própria cobertura.</p>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">04 — Decisões</p>
+      <div class="case-block__body">
+        <div class="decisions">
+          <article class="decision" data-reveal>
+            <h3>Gravação síncrona em vez de fila assíncrona</h3>
+            <p>A fila economizaria uma latência irrelevante perto de uma chamada de LLM, mas perde eventos se o processo morre no meio. Com gravação síncrona e dead-letter, <strong>não existe evento em voo</strong>: quando a chamada retorna, o registro já está comitado. Um requisito duro foi resolvido apagando código.</p>
+            <div class="case-table-wrap">
+              <table class="case-table">
+                <thead><tr><th>Requisito</th><th>Fila assíncrona</th><th>Síncrono + dead-letter</th></tr></thead>
+                <tbody>
+                  <tr><td>Latência acrescentada</td><td>~0</td><td>p50 1,6 ms · p95 3,0 ms</td></tr>
+                  <tr class="hl"><td>Processo morre no meio</td><td>perde o que estava na fila</td><td>nada em voo, já comitado</td></tr>
+                  <tr><td>Banco fora do ar</td><td>descarta ao encher a fila</td><td>dead-letter + replay, perda zero</td></tr>
+                  <tr><td>Peças para manter</td><td>fila, thread, flusher, sinais</td><td>um arquivo JSONL</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>Um ponto de captura, protegido por um check de CI</h3>
+            <p>Centralizar não basta sozinho, como o projeto original provou. O <code>tokenmeter check</code> roda no CI e acusa qualquer chamada de LLM feita fora do wrapper. "Não esquecer" vira um invariante verificado.</p>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>A ferramenta mede a própria qualidade</h3>
+            <p>Cada evento grava <em>de onde</em> veio o nome da feature: explícito, contexto, inferido pela pilha ou desconhecido. Isso dá uma métrica rara nesse tipo de ferramenta: o percentual da telemetria que está bem atribuída. O check garante que a chamada foi capturada; essa origem garante que ela foi atribuída.</p>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>Portável de verdade entre três bancos</h3>
+            <p>Tags em tabela lateral (EAV) com índice btree comum, em vez de coluna JSON com índice funcional, que funciona de um jeito diferente em cada banco. O mesmo schema roda em MySQL 8, PostgreSQL 13+ e SQLite, sem recurso exclusivo de nenhum deles.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-block">
+      <p class="case-block__label mono">05 — Garantias</p>
+      <div class="case-block__body" data-reveal>
+        <div class="stats case-stats">
+          <div class="stat"><b class="display">1,6 ms</b><span>p50 por chamada (p95 3,0 ms)</span></div>
+          <div class="stat"><b class="display">0,05%</b><span>de uma chamada de LLM de 3 s</span></div>
+          <div class="stat"><b class="display">3</b><span>bancos com o mesmo schema</span></div>
+          <div class="stat"><b class="display">0</b><span>prompts ou respostas gravados</span></div>
+        </div>
+        <ul class="case-list">
+          <li><span><b>Nunca quebra a feature monitorada</b>Testado com o banco e o dead-letter indisponíveis ao mesmo tempo.</span></li>
+          <li><span><b>Isolado da transação de negócio</b>Engine próprio: um rollback no fluxo da aplicação não apaga o registro de uso, porque o token foi gasto de qualquer forma.</span></li>
+          <li><span><b>UTC explícito e zero conteúdo</b>Data sem fuso é rejeitada, nunca assumida. Valores de tag têm guarda contra texto livre.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <nav class="case-next" aria-label="Próximo estudo de caso">
+      <p class="eyebrow mono">Próximo caso</p>
+      <a href="/projetos/atendimento">Plataforma de atendimento <span>→</span></a>
+    </nav>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span data-year></span> Edson Davi F. Martins</span>
+    <a href="/#projetos">Voltar aos projetos ↑</a>
+  </footer>
+
+  <script type="module" src="/src/case.js"></script>
+</body>
+</html>

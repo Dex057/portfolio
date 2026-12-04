@@ -226,7 +226,7 @@ main { position: relative; z-index: 1; }
 .card:hover { border-color: var(--g-500); }
 .card:hover::before { opacity: 1; }
 .card--wide { grid-column: span 2; }
-.card__meta { color: var(--g-500); display: flex; gap: 1rem; }
+.card__meta { color: var(--g-500); display: flex; gap: 1rem; padding-right: 5.5rem; }
 .card__meta b { color: var(--white); font-weight: 500; }
 .card h3 { font-weight: 500; font-size: clamp(1.35rem, 2vw, 1.9rem); letter-spacing: -0.02em; line-height: 1.15; margin-top: auto; }
 .card--wide h3 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
@@ -419,3 +419,7 @@ html[data-theme='light'] .btn--solid { color: #141414; } html[data-theme='light'
 html[data-theme='light'] .nav__theme .i-sun { display: none; }
 html[data-theme='light'] .nav__theme .i-moon { display: block; }
 html.theme-anim body, html.theme-anim body * { transition: background-color 0.6s var(--ease), color 0.6s var(--ease), border-color 0.6s var(--ease), fill 0.6s, stroke 0.6s !important; }
+
+/* selo de estudo de caso nos cards */
+.card__case { color: var(--accent); font-size: 0.68rem; width: fit-content; border-bottom: 1px solid currentColor; padding-bottom: 0.15rem; }
+html[data-theme='light'] .card__case { color: var(--accent-ink); }
