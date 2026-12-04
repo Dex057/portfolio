@@ -423,3 +423,7 @@ html.theme-anim body, html.theme-anim body * { transition: background-color 0.6s
 /* selo de estudo de caso nos cards */
 .card__case { color: var(--accent); font-size: 0.68rem; width: fit-content; border-bottom: 1px solid currentColor; padding-bottom: 0.15rem; }
 html[data-theme='light'] .card__case { color: var(--accent-ink); }
+/* botão de tema em destaque: ícone laranja com brilho suave */
+.nav__theme { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 18px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
+.nav__theme:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.nav__theme svg { stroke-width: 1.9; }
