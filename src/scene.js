@@ -23,7 +23,9 @@ const STATES = {
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export function createScene(canvas, { reduced = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // telas de toque (celular/tablet): sem MSAA, que é o que mais custa na GPU móvel
+  const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -126,10 +128,19 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   function scrollY0() { return window.scrollY || 0; }
 
+  // Qualidade adaptativa: se a média ficar abaixo de ~45 fps, baixa a resolução (só desce, nunca oscila)
+  let quality = 1, frames = 0, frameSum = 0;
+  function adapt(dt) {
+    frames++; frameSum += dt;
+    if (frames < 60) return;
+    if (frameSum / frames > 1 / 45 && quality > 0.6) { quality -= 0.15; resize(); }
+    frames = 0; frameSum = 0;
+  }
+
   function resize() {
     const w = innerWidth, h = innerHeight;
     layout = w < 768 || w / h < 1.15 ? 'mobile' : 'desktop'; // celular e tablet em pé empilham computador + texto
-    renderer.setPixelRatio(Math.min(devicePixelRatio, layout === 'mobile' ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.25 : 1.75) * quality);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -144,6 +155,7 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   function tick() {
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (started) adapt(dt);
     const t = clock.elapsedTime;
     const k = 1 - Math.pow(0.0025, dt); // suavização independente de FPS
     const idle = reduced ? 0 : 1;

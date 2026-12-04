@@ -6,8 +6,9 @@ export function createAvatar(canvas, { reduced = false } = {}) {
   const accentCss = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c6ff3d';
   const accent = new THREE.Color(accentCss);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 0.8, 0.1, 50);
