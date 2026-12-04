@@ -140,19 +140,22 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   function scrollY0() { return window.scrollY || 0; }
 
-  // Qualidade adaptativa: se a média ficar abaixo de ~45 fps, baixa a resolução (só desce, nunca oscila)
-  let quality = 1, frames = 0, frameSum = 0;
-  function adapt(dt) {
+  // Qualidade adaptativa: só depois da abertura (shaders/câmera pesam no início) e só com 2 janelas
+  // lentas seguidas; nunca abaixo de 1 pixel por pixel de tela, senão a cena fica serrilhada/borrada
+  let quality = 1, frames = 0, frameSum = 0, slow = 0;
+  function adapt(dt, t) {
+    if (t - tStart < 3) return;
     frames++; frameSum += dt;
-    if (frames < 60) return;
-    if (frameSum / frames > 1 / 45 && quality > 0.6) { quality -= 0.15; resize(); }
+    if (frames < 90) return;
+    slow = frameSum / frames > 1 / 40 ? slow + 1 : 0;
+    if (slow >= 2 && quality > 0.6) { quality -= 0.2; slow = 0; resize(); }
     frames = 0; frameSum = 0;
   }
 
   function resize() {
     const w = innerWidth, h = innerHeight;
     layout = w < 768 || w / h < 1.15 ? 'mobile' : 'desktop'; // celular e tablet em pé empilham computador + texto
-    renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.25 : 1.75) * quality);
+    renderer.setPixelRatio(Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, touch ? 1.25 : 1.75) * quality));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -167,7 +170,7 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   function tick() {
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (started) adapt(dt);
+    if (started) adapt(dt, clock.elapsedTime);
     const t = clock.elapsedTime;
     const k = 1 - Math.pow(0.0025, dt); // suavização independente de FPS
     const idle = reduced ? 0 : 1;
