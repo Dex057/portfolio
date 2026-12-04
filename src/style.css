@@ -283,7 +283,9 @@ main { position: relative; z-index: 1; }
 
 /* 3D recua atrás do conteúdo fora do hero, para manter o texto legível */
 .webgl { transition: opacity 1.2s var(--ease); }
-body[data-scene='about'] .webgl, body[data-scene='stack'] .webgl { opacity: 0.45; }
+body[data-scene='stack'] .webgl { opacity: 0.45; }
+body[data-scene='about'] .webgl { opacity: 1; }
+@media (max-width: 768px), (max-aspect-ratio: 23/20) { body[data-scene='about'] .webgl { opacity: 0.45; } }
 body[data-scene='projects'] .webgl { opacity: 0.3; }
 body[data-scene='contact'] .webgl { opacity: 0.5; }
 

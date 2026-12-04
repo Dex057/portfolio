@@ -6,7 +6,7 @@ import { createComputer } from './computer.js';
 const STATES = {
   desktop: {
     hero: [3.1, -0.1, -0.5, 0.85, 1],
-    about: [3.4, -0.2, -1.5, 0.75, 1.5],
+    about: [4.3, -0.1, -0.6, 1, 1.4], // em evidência ao lado do card
     stack: [-3.4, 0.4, -2, 0.8, 1.9],
     projects: [0, 0, -5, 1.2, 2.8],
     contact: [0, -0.3, -10, 1, 3.4],
@@ -113,6 +113,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   let scrollY = scrollY0();
   let lastScroll = scrollY;
   let tilt = 0;
+  let rotY = 0;
   let camZ = 18;
   let started = false;
   const dummy = new THREE.Object3D();
@@ -165,7 +166,10 @@ export function createScene(canvas, { reduced = false } = {}) {
 
     root.position.set(cur.x, cur.y, cur.z);
     root.scale.setScalar(cur.s);
-    root.rotation.y = Math.sin(scrollY * 0.0012) * 0.7 + mouse.x * 0.3; // giro limitado: a tela nunca fica de costas
+    // no Sobre o computador vira de frente para o card; fora dele, giro limitado pela rolagem (a tela nunca fica de costas)
+    const rotTarget = section === 'about' && layout === 'desktop' ? -0.45 : Math.sin(scrollY * 0.0012) * 0.7;
+    rotY = lerp(rotY, rotTarget, k * 0.6);
+    root.rotation.y = rotY + mouse.x * 0.3;
     root.rotation.x = tilt + mouse.y * 0.2;
 
     computer.group.rotation.y = -0.35 + Math.sin(t * 0.4) * 0.06 * idle; // vira levemente para o texto
