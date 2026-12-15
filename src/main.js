@@ -1,6 +1,5 @@
 import { createScene } from './scene.js';
 import { createAvatar } from './avatar.js';
-import { BOOT_LINES } from './computer.js';
 import { initThemeToggle } from './theme.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,36 +100,20 @@ const sectionIO = new IntersectionObserver(
 );
 $$('[data-scene]').forEach((s) => sectionIO.observe(s));
 
-// ---------- Loader: boot do terminal → câmera sai de dentro do monitor ----------
-// Regras: curto (~1s de boot) e quem já viu nesta sessão recebe a versão rápida.
+// ---------- Abertura: a câmera sai de dentro da tela do monitor até revelar a página ----------
+// Quem já viu nesta sessão recebe a versão rápida.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let seenBoot = false;
-try { seenBoot = sessionStorage.getItem('dex-boot') === '1'; sessionStorage.setItem('dex-boot', '1'); } catch {}
-const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const fmt = (l) => esc(l).replace(/ ok$/, ' <b>ok</b>');
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+let seenIntro = false;
+try { seenIntro = sessionStorage.getItem('dex-boot') === '1'; sessionStorage.setItem('dex-boot', '1'); } catch {}
 
-(async function boot() {
-  const log = $('.boot__log');
-  await Promise.race([document.fonts?.ready, sleep(1200)]);
-  if (reduced || seenBoot) {
-    log.innerHTML = BOOT_LINES.map(fmt).join('\n');
-    await sleep(reduced ? 0 : 200);
-  } else {
-    let done = '';
-    for (const line of BOOT_LINES) {
-      for (let i = 1; i <= line.length; i += 3) {
-        log.innerHTML = done + esc(line.slice(0, i)) + '<i></i>';
-        await sleep(12);
-      }
-      done += fmt(line) + '\n';
-      log.innerHTML = done + '<i></i>';
-      await sleep(70);
-    }
-    await sleep(250);
-  }
+(async function intro() {
+  await Promise.race([document.fonts?.ready, sleep(800)]);
+  // o primeiro quadro compila os shaders: espera passar para não engolir o começo do movimento
+  await Promise.race([frame().then(frame).then(frame), sleep(800)]);
   document.body.classList.add('is-ready');
   document.body.classList.remove('is-loading');
-  scene?.start(reduced ? 0 : seenBoot ? 1.1 : 2.2);
+  scene?.start(reduced ? 0 : seenIntro ? 1.1 : 2.2);
   startReveals();
 })();
 

@@ -23,15 +23,6 @@ const COMMANDS = {
   sudo: () => ['permissão negada. boa tentativa :)'],
 };
 
-// Linhas de boot: aparecem no loader (HTML) e na tela 3D, para a transição "sair de dentro do monitor" casar.
-export const BOOT_LINES = [
-  'DEX-OS 1.0 · tty1',
-  'carregando three.js ...... ok',
-  'montando avatar .......... ok',
-  'iniciando terminal ....... ok',
-  'conectando cena 3D ....... ok',
-];
-
 const W = 1024, H = 768, PAD = 44, LH = 44, COLS = 42;
 const MAX_LINES = Math.floor((H - PAD * 2 - 60) / LH);
 
@@ -57,9 +48,7 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
   const wrap = (s) => (s.length <= COLS ? [s] : [s.slice(0, COLS), ...wrap('  ' + s.slice(COLS))]);
   const print = (s) => { lines.push(...wrap(s)); lines = lines.slice(-MAX_LINES); dirty = true; };
   const banner = () => { lines = []; print('DEX-OS 1.0 · tty1'); print('digite "help" para ver os comandos'); print(''); };
-  BOOT_LINES.forEach(print);
-  print('');
-  print('digite "help" para ver os comandos');
+  banner();
 
   function draw() {
     ctx.fillStyle = '#060606';
@@ -163,7 +152,7 @@ export function createComputer({ isActive = () => true, reduced = false } = {}) 
   async function demo() {
     const my = ++demoToken;
     const alive = () => my === demoToken;
-    await wait(3200); // deixa o boot visível durante a saída da câmera
+    await wait(2400); // só começa a digitar depois da saída da câmera
     while (alive()) {
       for (const [cmd, out] of SCRIPT) {
         for (const ch of cmd) {
