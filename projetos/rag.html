@@ -4,8 +4,8 @@
   <script>try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dex-theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Assistente de Políticas RAG — Edson Davi</title>
-  <meta name="description" content="Estudo de caso: assistente RAG com recuperação local que cita a fonte e prefere dizer “não encontrei” a inventar." />
+  <title>RAG Normativo — Edson Davi</title>
+  <meta name="description" content="Estudo de caso: RAG sobre o Código Nacional de Normas do CNJ, com busca híbrida, rerank, citação do artigo e avaliação com gabarito." />
   <meta name="theme-color" content="#000000" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,67 +31,75 @@
   <main class="case">
     <section class="case-hero">
       <p class="eyebrow mono" data-reveal>[ Estudo de caso — IA · RAG ]</p>
-      <h1 class="case-hero__title display" data-reveal>Assistente de Políticas RAG</h1>
-      <p class="case-hero__lead" data-reveal>Responde perguntas sobre políticas internas <strong>citando o documento e a seção de origem</strong>, e quando a resposta não existe no corpus, diz que não encontrou em vez de inventar uma resposta plausível e errada.</p>
+      <h1 class="case-hero__title display" data-reveal>RAG Normativo</h1>
+      <p class="case-hero__lead" data-reveal>Perguntas em linguagem natural sobre o Código Nacional de Normas do CNJ, a norma que rege os cartórios. A resposta <strong>cita o artigo de onde saiu</strong> e o sistema é instruído a dizer que não encontrou quando a norma não cobre a pergunta.</p>
       <dl class="case-meta mono" data-reveal>
         <div><dt>Papel</dt><dd>Autor, ponta a ponta</dd></div>
         <div><dt>Tipo</dt><dd>Projeto público</dd></div>
-        <div><dt>Stack</dt><dd>Python · pandas · scikit-learn</dd></div>
-        <div><dt>Código</dt><dd><a href="https://github.com/Dex057/assistente-politicas-rag" target="_blank" rel="noopener">GitHub ↗</a></dd></div>
+        <div><dt>Stack</dt><dd>Python · SQLite FTS5 · fastembed · Claude</dd></div>
+        <div><dt>Código</dt><dd><a href="https://github.com/Dex057/rag-normativo" target="_blank" rel="noopener">GitHub ↗</a></dd></div>
       </dl>
     </section>
 
     <section class="case-block">
       <p class="case-block__label mono">01 — Problema</p>
       <div class="case-block__body" data-reveal>
-        <h2>Uma resposta errada com confiança é pior que nenhuma</h2>
-        <p>Em um assistente de políticas, o risco não é só a alucinação clássica. O corpus tinha uma <strong>política revogada</strong> e a substituta vigente tratando do mesmo assunto com regras diferentes, e a revogada usava vocabulário mais parecido com as perguntas. Um RAG ingênuo responderia, com a fonte citada e tudo, uma regra que não vale mais.</p>
-        <p>O requisito ficou claro: recuperar o trecho certo, devolver o texto sem reescrever, citar a origem e <strong>recusar</strong> quando não houver resposta. Tudo local, sem chamada de API.</p>
+        <h2>Quem pergunta não fala como a norma</h2>
+        <p>O usuário pergunta se pode “trocar de nome pelo consulado”. O artigo que responde fala em “alteração do prenome e/ou sobrenome realizado perante autoridade consular brasileira”. Busca por palavra-chave sofre com essa distância, e busca semântica sozinha escorrega nos termos exatos e nas siglas.</p>
+        <p>Há ainda uma armadilha: o HTML oficial mantém a <strong>redação revogada</strong>, riscada, ao lado da vigente. Indexar tudo geraria respostas desatualizadas com a fonte citada. Por isso o foco do projeto é <strong>medir cada etapa</strong> da recuperação, em vez de confiar na impressão de que “parece bom”.</p>
       </div>
     </section>
 
     <section class="case-block">
       <p class="case-block__label mono">02 — Arquitetura</p>
       <div class="case-block__body" data-reveal>
-        <div class="diagram" data-label="Pipeline do assistente RAG">
+        <div class="diagram" data-label="Pipeline do RAG Normativo: a pergunta passa por BM25 e busca densa, fusão RRF, rerank e geração com citações">
           <script type="application/json">{
-            "width": 980, "height": 300,
+            "width": 1060, "height": 300,
             "nodes": [
-              {"id":"c","x":10,"y":40,"w":150,"t":"Corpus","s":"12 docs · Markdown"},
-              {"id":"k","x":205,"y":40,"w":160,"t":"Chunking","s":"1 chunk por seção"},
-              {"id":"i","x":410,"y":40,"w":160,"t":"Índice TF-IDF","s":"46 × 311"},
-              {"id":"q","x":410,"y":200,"w":160,"t":"Pergunta","s":"pt-BR"},
-              {"id":"r","x":615,"y":120,"w":170,"t":"Ranqueamento","s":"cosseno · só vigentes","accent":true},
-              {"id":"a","x":830,"y":40,"w":140,"t":"Resposta","s":"extrativa + fonte"},
-              {"id":"n","x":830,"y":200,"w":140,"t":"Não encontrado","s":"score < 0.30"}
+              {"id":"c","x":10,"y":30,"w":170,"t":"Normas","s":"1.482 chunks"},
+              {"id":"q","x":10,"y":200,"w":170,"t":"Pergunta","s":"pt-BR"},
+              {"id":"b","x":235,"y":30,"w":170,"t":"BM25","s":"SQLite FTS5"},
+              {"id":"d","x":235,"y":200,"w":170,"t":"Denso","s":"3.070 janelas"},
+              {"id":"f","x":460,"y":115,"w":150,"t":"Fusão RRF","s":"top-20"},
+              {"id":"r","x":665,"y":115,"w":170,"t":"Rerank","s":"cross-encoder","accent":true},
+              {"id":"a","x":890,"y":115,"w":160,"t":"Claude","s":"top-5 + citações"}
             ],
-            "edges": [["c","k"],["k","i"],["i","r"],["q","r"],["r","a","≥ 0.30"],["r","n","< 0.30",{"dashed":true}]]
+            "edges": [["c","b"],["c","d"],["q","b"],["q","d"],["b","f"],["d","f"],["f","r"],["r","a"]]
           }</script>
         </div>
-        <p class="diagram__cap mono">Pipeline em seis etapas: leitura → chunking → indexação → recuperação → resposta → avaliação</p>
+        <p class="diagram__cap mono">911 artigos do Código + 571 novidades captadas pelo Monitor Normativo</p>
       </div>
     </section>
 
     <section class="case-block">
       <p class="case-block__label mono">03 — Preview</p>
       <div class="case-block__body" data-reveal>
+        <p>A mesma pergunta, antes e depois do rerank. Sem ele, a palavra “condomínio” puxa a busca para usucapião. Com ele, o artigo que responde vai para o <strong>primeiro lugar</strong>.</p>
         <div class="term">
-          <div class="term__bar"><span>python desafio/main.py</span><i>● saída real</i></div>
-<pre><span class="t-k">PERGUNTA:</span> <span class="t-s">Quantos dias por semana posso trabalhar de forma remota?</span>
-<span class="t-k">RESPOSTA:</span> O colaborador pode trabalhar de forma remota em até 3 dias
-          por semana. Os dias presenciais obrigatórios são terça e quinta.
-<span class="t-k">FONTE:</span>    POL-005 | Política de Trabalho Híbrido (versão 2) | Regra de trabalho remoto
-<span class="t-k">SCORE:</span>    0.55
-<span class="t-k">STATUS:</span>   <span class="t-ok">encontrado</span>
+          <div class="term__bar"><span>python rag.py</span><i>● busca real</i></div>
+<pre tabindex="0"><span class="t-k">$</span> python rag.py --no-llm -k 3 --mode hybrid \
+    <span class="t-s">"Uma empresa pode pedir mediação no cartório? E um condomínio sem personalidade jurídica?"</span>
 
-<span class="t-k">PERGUNTA:</span> <span class="t-s">Qual é a política de estacionamento da empresa?</span>
-<span class="t-k">RESPOSTA:</span> Não encontrei essa informação nas políticas vigentes.
-          Procure a área de Pessoas e Cultura.
-<span class="t-k">FONTE:</span>    nenhuma
-<span class="t-k">SCORE:</span>    0.22
-<span class="t-k">STATUS:</span>   <span class="t-no">nao_encontrado</span></pre>
+- <span class="t-no">Art. 403 do CNN</span> · Do procedimento de usucapião
+  <span class="t-c">Para o reconhecimento extrajudicial da usucapião de unidade autônoma…</span>
+- <span class="t-no">Anoreg-PR</span> · Monitor Normativo · 2026-08-27
+  <span class="t-c">Venda de imóvel de espólio sem consultar todos os herdeiros é inválida…</span>
+- <span class="t-no">Art. 404 do CNN</span> · Do procedimento de usucapião
+  <span class="t-c">Na hipótese de a unidade usucapienda localizar-se em condomínio edilício…</span>
+
+<span class="t-k">$</span> python rag.py --no-llm -k 3 --mode rerank \
+    <span class="t-s">"Uma empresa pode pedir mediação no cartório? E um condomínio sem personalidade jurídica?"</span>
+
+- <span class="t-ok">Art. 26 do CNN</span> · Da conciliação e mediação
+  <span class="t-c">Podem participar da conciliação e da mediação como requerente ou</span>
+  <span class="t-c">requerido a pessoa natural absolutamente capaz, a pessoa jurídica…</span>
+- Art. 28 do CNN · Da conciliação e mediação
+  <span class="t-c">Os direitos disponíveis e os indisponíveis que admitam transação…</span>
+- Art. 353-A do CNN · Dos títulos procedentes de entes coletivos
+  <span class="t-c">Quando a lei exigir reconhecimento de firma no título…</span></pre>
         </div>
-        <p class="case-note">Saída em texto puro, sem cor nem símbolo, compatível com leitor de tela. As cores acima são só desta página.</p>
+        <p class="case-note">Resultado real da etapa de busca, sem a resposta do LLM. Encurtei os trechos e os títulos de seção para caber aqui, e as cores são só desta página.</p>
       </div>
     </section>
 
@@ -100,19 +108,22 @@
       <div class="case-block__body">
         <div class="decisions">
           <article class="decision" data-reveal>
-            <h3>Vigência aplicada no ranqueamento, não na indexação</h3>
-            <p>A política revogada vencia por score. Filtrar por vigência <em>antes de ordenar</em> impede a resposta errada. Os revogados continuam no índice, o que mantém o IDF calculado sobre o corpus completo e permite comparar o comportamento com e sem o filtro.</p>
-            <div class="decision__num"><span>revogada 0.74</span><span>vigente 0.55</span><span>vence a vigente</span></div>
+            <h3>Um chunk por artigo, busca por janelas</h3>
+            <p>O artigo é a unidade que se cita, e quebrá-lo no meio separa parágrafos e incisos. Só que o modelo de embedding trunca em cerca de 128 tokens, e o artigo mediano tem uns 150. Cada artigo vira várias janelas para o embedding e pontua pela melhor delas, mas é recuperado inteiro.</p>
+            <div class="decision__num"><span>janelas de ~450 caracteres</span><span>maior artigo: mais de 3 mil tokens</span></div>
           </article>
           <article class="decision" data-reveal>
-            <h3>Pré-processamento escolhido por medição</h3>
-            <p>As 8 combinações de acentos, stopwords e nome da seção empatavam em Hit@1 = 1.00, então a métrica não servia para escolher. O desempate usou a <strong>margem</strong> entre a pergunta respondível de menor score e a pergunta sem resposta, que é o espaço disponível para o threshold.</p>
-            <div class="decision__num"><span>remover stopwords: margem 0.042 → 0.143</span><span>nome da seção: 0.143 → 0.119, descartado</span></div>
+            <h3>Rerank dimensionado para rodar em CPU</h3>
+            <p>O cross-encoder lê pergunta e artigo juntos, o que o torna preciso e lento. Reduzir os candidatos e o texto lido de cada um trouxe a espera para um nível tolerável. Ainda é o maior custo do pipeline de busca.</p>
+            <div class="decision__num"><span>top-30 · 2.000 caracteres: 30–40 s</span><span>top-20 · 800 caracteres: ~8 s</span></div>
           </article>
           <article class="decision" data-reveal>
-            <h3>Threshold calibrado no meio da lacuna</h3>
-            <p>A pergunta sem resposta chega no máximo a 0.225, e a respondível mais fraca a 0.368. O corte em 0.30 fica perto do centro dessa lacuna, com folga para os dois lados, em vez de colado em um dos extremos.</p>
-            <div class="decision__num"><span>sem resposta ≤ 0.225</span><span>corte 0.30</span><span>respondível ≥ 0.368</span></div>
+            <h3>Citação pela API, não pelo prompt</h3>
+            <p>Pedir para o modelo escrever “[Art. X]” depende de ele acertar o número. Com as citações nativas da API do Claude, cada trecho citado aponta para o documento de origem.</p>
+          </article>
+          <article class="decision" data-reveal>
+            <h3>Sem banco vetorial</h3>
+            <p>São cerca de 3 mil vetores: uma varredura linear em numpy resolve. pgvector ou FAISS só compensariam com um corpus umas cem vezes maior.</p>
           </article>
         </div>
       </div>
@@ -121,13 +132,20 @@
     <section class="case-block">
       <p class="case-block__label mono">05 — Resultado</p>
       <div class="case-block__body" data-reveal>
-        <div class="stats case-stats">
-          <div class="stat"><b class="display">1.00</b><span>Hit@1 (9 de 9)</span></div>
-          <div class="stat"><b class="display">1.00</b><span>Hit@3 (9 de 9)</span></div>
-          <div class="stat"><b class="display">0</b><span>respostas inventadas</span></div>
-          <div class="stat"><b class="display">0</b><span>chamadas de API</span></div>
+        <h2>O rerank fez a diferença</h2>
+        <p>O artigo certo aparece em primeiro lugar em <strong>86% das perguntas</strong>, contra 38% da busca híbrida sozinha. A fusão melhora o top-5, mas perde para o BM25 no primeiro lugar, e isso só ficou visível porque cada etapa foi medida separadamente.</p>
+        <div class="case-table-wrap" tabindex="0" role="region" aria-label="Resultados por modo de recuperação">
+          <table class="case-table">
+            <thead><tr><th>Modo</th><th>Hit@1</th><th>Recall@5</th><th>MRR@10</th></tr></thead>
+            <tbody>
+              <tr><td>BM25</td><td>0.43</td><td>0.57</td><td>0.50</td></tr>
+              <tr><td>Denso</td><td>0.29</td><td>0.67</td><td>0.45</td></tr>
+              <tr><td>Híbrido (RRF)</td><td>0.38</td><td>0.71</td><td>0.52</td></tr>
+              <tr class="hl"><td>Híbrido + rerank</td><td>0.86</td><td>0.93</td><td>0.89</td></tr>
+            </tbody>
+          </table>
         </div>
-        <p class="case-note">Medido sobre um gabarito de 10 perguntas (9 com resposta, 1 sem). É uma base pequena: o número mostra que o pipeline está correto, não que ele generaliza. O próximo passo natural é ampliar o gabarito e trocar TF-IDF por embeddings, mantendo a mesma avaliação para comparar.</p>
+        <p class="case-note">Medido em 42 perguntas com gabarito, escritas em linguagem de usuário para não favorecer o BM25. A base é pequena, e diferenças de 1 a 2 pontos estão dentro do ruído. Os números são só da recuperação: a avaliação da resposta gerada (citação correta e abstenção) já tem script, mas ainda não tem resultado publicado.</p>
       </div>
     </section>
 
