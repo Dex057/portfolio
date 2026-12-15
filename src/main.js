@@ -130,6 +130,11 @@ menuBtn.addEventListener('click', () => toggleMenu());
 $$('a', menu).forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
 addEventListener('keydown', (e) => e.key === 'Escape' && toggleMenu(false));
 
+// ---------- Links para um projeto da lista (ex.: "Provas →") já abrem a linha ----------
+const openProject = (hash) => { const d = hash.length > 1 && document.getElementById(hash.slice(1)); if (d?.tagName === 'DETAILS') d.open = true; };
+$$('a[href^="#p-"]').forEach((a) => a.addEventListener('click', () => openProject(a.hash)));
+openProject(location.hash);
+
 // ---------- Tema claro/escuro ----------
 initThemeToggle(() => scene?.setTheme());
 

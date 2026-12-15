@@ -164,61 +164,69 @@
         <span class="section__rule"></span>
       </div>
 
-      <div class="projects__grid">
-        <a id="p-cartorios" class="card card--wide" data-tilt data-reveal href="/projetos/atendimento">
-          <span class="card__meta mono"><b>01</b> SaaS · Chatbots · WhatsApp</span>
-          <h3>Plataforma de atendimento para cartórios</h3>
-          <p>SaaS multi-tenant em produção que automatiza o atendimento de cartórios pelo WhatsApp com chatbots inteligentes. Node.js, Prisma e Next.js.</p>
-          <p class="card__role mono">Minha atuação: <strong>Dev full stack no time</strong> · notificações em tempo real, LGPD e rate limiting.</p>
-          <span class="card__case mono">Estudo de caso →</span>
-          <span class="card__badge mono">Privado</span>
+      <div class="work">
+        <a id="p-cartorios" class="work__feat" data-reveal href="/projetos/atendimento">
+          <span class="work__n mono">01</span>
+          <div class="work__main">
+            <span class="work__tags mono">SaaS · Chatbots · WhatsApp</span>
+            <h3 class="display">Plataforma de atendimento</h3>
+            <p>SaaS multi-tenant em produção que automatiza o atendimento de cartórios pelo WhatsApp com chatbots inteligentes. Node.js, Prisma e Next.js.</p>
+            <p class="work__role mono">Minha atuação: <strong>Dev full stack no time</strong> · notificações em tempo real, LGPD e rate limiting.</p>
+            <span class="work__cta mono">Estudo de caso →</span>
+          </div>
+          <div class="work__num"><b class="display">172</b><span>commits meus no projeto</span></div>
         </a>
-        <article id="p-avaliacao" class="card" data-tilt data-reveal>
-          <span class="card__meta mono"><b>02</b> Python · Dados · Geo</span>
-          <h3>Avaliação imobiliária automatizada</h3>
-          <p>Para um órgão público: agente de captura de anúncios, motor estatístico (KNN espacial + regressão, NBR 14.653), laudos em PDF e trilha de auditoria. FastAPI + PostGIS.</p>
-          <p class="card__role mono">Minha atuação: <strong>Dev full stack</strong> · agente de captura, motor de regressão e laudos em PDF.</p>
-          <span class="card__badge mono">Privado</span>
-        </article>
-        <a id="p-tokenmeter" class="card" data-tilt data-reveal href="/projetos/tokenmeter">
-          <span class="card__meta mono"><b>03</b> Python · LLM</span>
-          <h3>tokenmeter</h3>
-          <p>Biblioteca que mede o custo de LLM por cliente, por feature e por documento, com integração em 3 pontos e sem tracking espalhado pelo código.</p>
-          <span class="card__case mono">Estudo de caso →</span>
-          <span class="card__badge mono">Privado</span>
+        <a id="p-rag" class="work__feat" data-reveal href="/projetos/rag">
+          <span class="work__n mono">02</span>
+          <div class="work__main">
+            <span class="work__tags mono">Python · RAG · Claude</span>
+            <h3 class="display">RAG Normativo</h3>
+            <p>Perguntas e respostas sobre o Código Nacional de Normas do CNJ, com busca híbrida, rerank e citação do artigo.</p>
+            <span class="work__cta mono">Estudo de caso →</span>
+          </div>
+          <div class="work__num"><b class="display">86%</b><span>artigo certo em 1º lugar</span></div>
         </a>
-        <article id="p-adaptai" class="card" data-tilt data-reveal>
-          <span class="card__meta mono"><b>04</b> IA · Educação</span>
-          <h3>AdaptAI</h3>
-          <p>Avaliações escolares adaptativas geradas com a API do Claude. FastAPI, MySQL e autenticação JWT.</p>
-          <p class="card__role mono">Minha atuação: <strong>Co-dev back-end</strong> · geração com LLM, custo de IA e correção de IDOR.</p>
-          <span class="card__badge mono">Privado</span>
-        </article>
-        <article id="p-otica" class="card" data-tilt data-reveal>
-          <span class="card__meta mono"><b>05</b> SaaS · FastAPI · Next.js</span>
-          <h3>Gestão Ótica</h3>
-          <p>SaaS multi-tenant para óticas: clientes, receitas, estoque, PDV, caixa e ordens de serviço, com uma camada de IA como diferencial do produto.</p>
-          <span class="card__badge mono">Privado</span>
-        </article>
-        <article id="p-treinador" class="card" data-tilt data-reveal>
-          <span class="card__meta mono"><b>06</b> IA · QA</span>
-          <h3>Treinador de Bots</h3>
-          <p>Agente de QA que conversa com um chatbot RAG encarnando personas e gera relatórios de onde ele falhou, alucinou e o que corrigir.</p>
-          <span class="card__badge mono">Privado</span>
-        </article>
-        <a id="p-rag" class="card" data-tilt data-reveal href="/projetos/rag">
-          <span class="card__meta mono"><b>07</b> Python · RAG · Claude</span>
-          <h3>RAG Normativo</h3>
-          <p>Perguntas e respostas sobre o Código Nacional de Normas do CNJ, com busca híbrida, rerank e citação do artigo. Artigo certo em 1º lugar em 86% das perguntas do gabarito.</p>
-          <span class="card__case mono">Estudo de caso →</span>
-          <span class="card__arrow">→</span>
+        <a id="p-tokenmeter" class="work__feat" data-reveal href="/projetos/tokenmeter">
+          <span class="work__n mono">03</span>
+          <div class="work__main">
+            <span class="work__tags mono">Python · LLM</span>
+            <h3 class="display">tokenmeter</h3>
+            <p>Biblioteca que mede o custo de LLM por cliente, por feature e por documento, com integração em 3 pontos e sem tracking espalhado pelo código.</p>
+            <span class="work__cta mono">Estudo de caso →</span>
+          </div>
+          <div class="work__num"><b class="display">1,6 ms</b><span>de overhead por chamada (p50)</span></div>
         </a>
-        <a id="p-monitor" class="card" data-tilt data-reveal href="https://github.com/Dex057/scraping-normativas-legislativas" target="_blank" rel="noopener">
-          <span class="card__meta mono"><b>08</b> Python · Automação</span>
-          <h3>Monitor Normativo</h3>
-          <p>Curadoria automatizada de atualizações legislativas e normativas de tribunais, corregedorias e órgãos federais.</p>
-          <span class="card__arrow">↗</span>
-        </a>
+      </div>
+
+      <h3 class="work__more mono" data-reveal>Outros projetos</h3>
+      <div class="work__list" data-reveal>
+        <details id="p-avaliacao" name="outros-projetos">
+          <summary class="work__row"><b>Avaliação imobiliária</b><span class="mono">Python · Dados · Geo</span><span class="work__st mono">Dev full stack</span><i aria-hidden="true">+</i></summary>
+          <div class="work__body">
+            <p>Para um órgão público: agente de captura de anúncios, motor estatístico (KNN espacial + regressão, NBR 14.653), laudos em PDF e trilha de auditoria. FastAPI + PostGIS.</p>
+            <p class="work__role mono">Minha atuação: <strong>Dev full stack</strong> · agente de captura, motor de regressão e laudos em PDF.</p>
+          </div>
+        </details>
+        <details id="p-adaptai" name="outros-projetos">
+          <summary class="work__row"><b>AdaptAI</b><span class="mono">IA · Educação</span><span class="work__st mono">Co-dev back-end</span><i aria-hidden="true">+</i></summary>
+          <div class="work__body">
+            <p>Avaliações escolares adaptativas geradas com a API do Claude. FastAPI, MySQL e autenticação JWT.</p>
+            <p class="work__role mono">Minha atuação: <strong>Co-dev back-end</strong> · geração com LLM, custo de IA e correção de IDOR.</p>
+          </div>
+        </details>
+        <details id="p-otica" name="outros-projetos">
+          <summary class="work__row"><b>Gestão Ótica</b><span class="mono">SaaS · FastAPI · Next.js</span><span class="work__st mono">Privado</span><i aria-hidden="true">+</i></summary>
+          <div class="work__body">
+            <p>SaaS multi-tenant para óticas: clientes, receitas, estoque, PDV, caixa e ordens de serviço, com uma camada de IA como diferencial do produto.</p>
+          </div>
+        </details>
+        <details id="p-treinador" name="outros-projetos">
+          <summary class="work__row"><b>Treinador de Bots</b><span class="mono">IA · QA</span><span class="work__st mono">Privado</span><i aria-hidden="true">+</i></summary>
+          <div class="work__body">
+            <p>Agente de QA que conversa com um chatbot RAG encarnando personas e gera relatórios de onde ele falhou, alucinou e o que corrigir.</p>
+          </div>
+        </details>
+        <a id="p-monitor" class="work__row" href="https://github.com/Dex057/scraping-normativas-legislativas" target="_blank" rel="noopener"><b>Monitor Normativo</b><span class="mono">Python · Automação</span><span class="work__st mono">GitHub</span><i aria-hidden="true">↗</i></a>
       </div>
 
       <div class="stats">
