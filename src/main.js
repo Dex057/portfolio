@@ -165,4 +165,23 @@ if (fine && !reduced) {
   document.addEventListener('pointerover', (e) => cursor.classList.toggle('is-hover', !!e.target.closest('a, button')));
 }
 
+// ---------- Contador de visitantes: cada navegador soma uma vez; se a API falhar, a linha não aparece ----------
+(async function visits() {
+  try {
+    let counted = false;
+    try { counted = localStorage.getItem('dex-visita') === '1'; } catch {}
+    const res = await fetch('/api/visitas', { method: counted ? 'GET' : 'POST' });
+    if (!res.ok) return;
+    const { total } = await res.json();
+    if (!total) return;
+    try { localStorage.setItem('dex-visita', '1'); } catch {}
+    const el = $('.hero__visits');
+    const b = $('b', el);
+    b.dataset.count = total;
+    $('span', el).textContent = total === 1 ? 'visitante' : 'visitantes';
+    el.classList.add('is-on');
+    countUp(b);
+  } catch {}
+})();
+
 $('[data-year]').textContent = new Date().getFullYear();
